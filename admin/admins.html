@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admins — Linknet Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loader"><div class="loader-logo">LINKNET fiber</div><div class="loader-bar"><div class="loader-progress"></div></div></div>
+</div>
+
+<div class="admin-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><span></span><span></span><span></span></div>
+                <div><div class="logo-text">LINKNET<em>fiber</em></div><div class="sidebar-sub">Admin Portal</div></div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-label">Main</div>
+                <button class="nav-item" onclick="location.href='dashboard.html'"><span class="nav-icon">📊</span> Dashboard</button>
+                <button class="nav-item" onclick="location.href='requests.html'"><span class="nav-icon">📋</span> Requests</button>
+                <button class="nav-item" onclick="location.href='packages.html'"><span class="nav-icon">📦</span> Packages</button>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-label">System</div>
+                <button class="nav-item active" onclick="location.href='admins.html'"><span class="nav-icon">👥</span> Admins</button>
+                <button class="nav-item" onclick="location.href='../index.html'"><span class="nav-icon">🌐</span> View Website</button>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="admin-profile">
+                <div class="admin-avatar" id="adminAvatar">A</div>
+                <div><div class="admin-name" id="adminName">Admin</div><div class="admin-role" id="adminRole">Super Admin</div></div>
+            </div>
+            <button class="logout-btn" onclick="logout()"><span>🚪</span> Sign Out</button>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="topbar-btn hamburger" onclick="toggleSidebar()">☰</button>
+                <div>
+                    <div class="page-title">Admin Users</div>
+                    <div class="page-subtitle">Manage system administrators</div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="topbar-btn" onclick="loadAdmins()">↻</button>
+                <button class="btn btn-primary btn-sm" onclick="openModal('adminModal')">+ Add Admin</button>
+            </div>
+        </div>
+
+        <div class="admin-content">
+            <div class="card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Admin</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Last Login</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminsTable">
+                            <tr><td colspan="7" style="text-align:center;padding:48px;color:var(--text-muted)">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Add Admin Modal -->
+<div class="modal-overlay" id="adminModal">
+    <div class="modal" style="max-width:480px">
+        <div class="modal-header">
+            <div class="modal-title">Add New Admin</div>
+            <button class="modal-close" onclick="closeModal('adminModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" class="form-control" id="newAdminName" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Username *</label>
+                    <input type="text" class="form-control" id="newAdminUsername" placeholder="john.admin">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" class="form-control" id="newAdminEmail" placeholder="john@linknetfiber.co.ke">
+            </div>
+            <div class="form-group">
+                <label>Password *</label>
+                <input type="password" class="form-control" id="newAdminPass" placeholder="Min 8 characters">
+                <div class="form-hint">Use a strong password with letters, numbers and symbols</div>
+            </div>
+            <div class="form-group">
+                <label>Role *</label>
+                <select class="form-control" id="newAdminRole">
+                    <option value="admin">Admin</option>
+                    <option value="manager">Manager</option>
+                    <option value="super_admin">Super Admin</option>
+                </select>
+            </div>
+            <div style="background:var(--surface-3);border-radius:8px;padding:14px;margin-top:4px">
+                <div style="font-size:.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:10px">Permissions</div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                    <label style="display:flex;align-items:center;gap:8px;font-size:.85rem;cursor:pointer">
+                        <input type="checkbox" id="perm_req" checked style="accent-color:var(--primary)"> Manage Requests
+                    </label>
+                    <label style="display:flex;align-items:center;gap:8px;font-size:.85rem;cursor:pointer">
+                        <input type="checkbox" id="perm_pkg" style="accent-color:var(--primary)"> Manage Packages
+                    </label>
+                    <label style="display:flex;align-items:center;gap:8px;font-size:.85rem;cursor:pointer">
+                        <input type="checkbox" id="perm_rep" checked style="accent-color:var(--primary)"> View Reports
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal('adminModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="createAdmin()">Create Admin</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+requireAuth();
+initNav();
+
+async function loadAdmins() {
+    const tbody = document.getElementById('adminsTable');
+    try {
+        const data = await apiGet('/admin/admins');
+        if (!data?.success) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">
+                Super Admin access required to view admins.</td></tr>`;
+            hideLoader(); return;
+        }
+        const admins = data.data;
+        if (!admins.length) {
+            tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="icon">👥</div><h3>No Admins</h3></div></td></tr>`;
+        } else {
+            tbody.innerHTML = admins.map(a => `
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#0066aa);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#000;flex-shrink:0">${a.name[0].toUpperCase()}</div>
+                            <div class="td-name">${a.name}</div>
+                        </div>
+                    </td>
+                    <td class="td-id">${a.username || '—'}</td>
+                    <td class="td-muted">${a.email}</td>
+                    <td><span class="badge badge-${a.role === 'super_admin' ? 'active' : 'reviewing'}">${a.role.replace('_',' ').toUpperCase()}</span></td>
+                    <td><span class="badge badge-${a.status}">${a.status}</span></td>
+                    <td class="td-muted">${a.lastLogin ? timeAgo(a.lastLogin) : 'Never'}</td>
+                    <td class="td-muted">${formatDate(a.createdAt)}</td>
+                </tr>
+            `).join('');
+        }
+    } catch {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--danger)">Failed to load admins</td></tr>`;
+    } finally {
+        hideLoader();
+    }
+}
+
+async function createAdmin() {
+    const name = document.getElementById('newAdminName').value.trim();
+    const username = document.getElementById('newAdminUsername').value.trim();
+    const email = document.getElementById('newAdminEmail').value.trim();
+    const password = document.getElementById('newAdminPass').value;
+    const role = document.getElementById('newAdminRole').value;
+
+    if (!name || !username || !email || !password) {
+        showToast('Please fill in all required fields', 'error'); return;
+    }
+    if (password.length < 8) {
+        showToast('Password must be at least 8 characters', 'error'); return;
+    }
+
+    const btn = document.querySelector('#adminModal .btn-primary');
+    btn.disabled = true; btn.textContent = 'Creating...';
+
+    const data = await apiPost('/admin/admins', {
+        name, username, email, password, role,
+        permissions: {
+            manageRequests: document.getElementById('perm_req').checked,
+            managePackages: document.getElementById('perm_pkg').checked,
+            viewReports: document.getElementById('perm_rep').checked
+        }
+    });
+
+    btn.disabled = false; btn.textContent = 'Create Admin';
+
+    if (data?.success) {
+        showToast('Admin created successfully!');
+        closeModal('adminModal');
+        loadAdmins();
+    } else {
+        showToast(data?.error || 'Failed to create admin', 'error');
+    }
+}
+
+function toggleSidebar() { document.querySelector('.sidebar').classList.toggle('open'); }
+loadAdmins();
+</script>
+</body>
+</html>

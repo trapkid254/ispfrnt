@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Connection — Linknet Fiber</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav scrolled">
+    <div class="nav-container">
+        <a href="index.html" class="nav-logo">
+            <div class="logo-icon"><span></span><span></span><span></span></div>
+            <span class="logo-text">LINKNET<em>fiber</em></span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html#packages">Packages</a></li>
+            <li><a href="index.html#coverage">Coverage</a></li>
+            <li><a href="track.html">Track Request</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="index.html" class="btn btn-ghost">← Back</a>
+        </div>
+    </div>
+</nav>
+
+<section class="page-hero">
+    <div class="container">
+        <span class="section-tag">Connection Request</span>
+        <h1>Apply for Fiber Internet</h1>
+        <p>Fill in the form below and our team will get back to you within 24 hours.</p>
+    </div>
+</section>
+
+<section class="form-section">
+    <div class="container">
+        <div class="form-container">
+
+            <!-- Success State -->
+            <div class="form-card" id="successCard" style="display:none">
+                <div class="success-card">
+                    <div class="success-icon">✅</div>
+                    <h2>Application Submitted!</h2>
+                    <p>Thank you! We've received your connection request.</p>
+                    <p>Your unique Request ID is:</p>
+                    <div class="request-id" id="requestIdDisplay">LNF-2026-0001</div>
+                    <p style="color:var(--text-muted);font-size:0.9rem">Save this ID to track your application status. Our team will call you within 24 hours.</p>
+                    <div style="display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap">
+                        <a href="track.html" class="btn btn-primary">Track My Request</a>
+                        <a href="index.html" class="btn btn-ghost">Back to Home</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="form-card" id="formCard">
+                <div class="form-progress">
+                    <div class="progress-step active" id="step-tab-1">
+                        <div class="step-num">1</div>
+                        <span>Personal Info</span>
+                    </div>
+                    <div class="progress-step" id="step-tab-2">
+                        <div class="step-num">2</div>
+                        <span>Location</span>
+                    </div>
+                    <div class="progress-step" id="step-tab-3">
+                        <div class="step-num">3</div>
+                        <span>Package</span>
+                    </div>
+                </div>
+
+                <div class="form-body">
+                    <div class="form-error" id="formError"></div>
+
+                    <!-- Step 1: Personal Info -->
+                    <div class="form-step active" id="step-1">
+                        <div class="form-step-title">Personal Information</div>
+                        <div class="form-grid">
+                            <div class="form-group full">
+                                <label>Full Name <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="fullname" placeholder="John Kamau" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address <span class="required">*</span></label>
+                                <input type="email" class="form-control" id="email" placeholder="john@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number <span class="required">*</span></label>
+                                <input type="tel" class="form-control" id="phone" placeholder="0712 345 678" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Alternative Phone</label>
+                                <input type="tel" class="form-control" id="alternativePhone" placeholder="Optional">
+                            </div>
+                            <div class="form-group">
+                                <label>National ID Number</label>
+                                <input type="text" class="form-control" id="idNumber" placeholder="e.g. 12345678">
+                            </div>
+                        </div>
+                        <div class="form-nav">
+                            <span></span>
+                            <button class="btn btn-primary" onclick="nextStep(2)">Next: Location →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Location -->
+                    <div class="form-step" id="step-2">
+                        <div class="form-step-title">Installation Location</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>County <span class="required">*</span></label>
+                                <select class="form-control" id="county" required>
+                                    <option value="">Select county...</option>
+                                    <option>Nairobi</option><option>Kiambu</option><option>Nakuru</option>
+                                    <option>Mombasa</option><option>Kisumu</option><option>Machakos</option>
+                                    <option>Kajiado</option><option>Muranga</option><option>Nyeri</option>
+                                    <option>Thika</option><option>Eldoret</option><option>Meru</option>
+                                    <option>Embu</option><option>Garissa</option><option>Kakamega</option>
+                                    <option>Kilifi</option><option>Kitui</option><option>Laikipia</option>
+                                    <option>Lamu</option><option>Makueni</option><option>Nyandarua</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Sub-County / Town</label>
+                                <input type="text" class="form-control" id="subCounty" placeholder="e.g. Westlands">
+                            </div>
+                            <div class="form-group">
+                                <label>Estate / Area <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="area" placeholder="e.g. Lavington" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Nearest Landmark</label>
+                                <input type="text" class="form-control" id="landmark" placeholder="e.g. Opp. Junction Mall">
+                            </div>
+                            <div class="form-group full">
+                                <label>Physical Address / Building Name</label>
+                                <input type="text" class="form-control" id="address" placeholder="e.g. Kingsway Apartments, Apt 4B">
+                            </div>
+                        </div>
+                        <div class="form-nav">
+                            <button class="btn btn-ghost" onclick="prevStep(1)">← Back</button>
+                            <button class="btn btn-primary" onclick="nextStep(3)">Next: Choose Package →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Package -->
+                    <div class="form-step" id="step-3">
+                        <div class="form-step-title">Choose Your Package</div>
+                        <div id="pkgSelectorWrap">
+                            <div class="pkg-loading"><div class="spinner"></div><p>Loading packages...</p></div>
+                        </div>
+                        <div class="form-group" style="margin-top:24px">
+                            <label>Additional Notes</label>
+                            <textarea class="form-control" id="installationNotes" rows="3" placeholder="Any special instructions or notes for our team..."></textarea>
+                        </div>
+                        <div class="form-nav">
+                            <button class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
+                            <button class="btn btn-primary" id="submitBtn" onclick="submitApplication()">
+                                Submit Application ✓
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="js/config.js"></script>
+<script>
+let selectedPackageId = null;
+let allPkgs = [];
+let currentStep = 1;
+
+function showStep(n) {
+    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.progress-step').forEach((t, i) => {
+        t.classList.remove('active', 'done');
+        if (i + 1 < n) t.classList.add('done'), (t.querySelector('.step-num').textContent = '✓');
+        else if (i + 1 === n) t.classList.add('active');
+        else t.querySelector('.step-num').textContent = i + 1;
+    });
+    document.getElementById(`step-${n}`).classList.add('active');
+    currentStep = n;
+    hideError();
+}
+
+function showError(msg) {
+    const el = document.getElementById('formError');
+    el.textContent = msg; el.classList.add('show');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function hideError() {
+    document.getElementById('formError').classList.remove('show');
+}
+
+function nextStep(n) {
+    if (n === 2) {
+        const name = document.getElementById('fullname').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        if (!name || !email || !phone) { showError('Please fill in all required fields.'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('Please enter a valid email address.'); return; }
+    }
+    if (n === 3) {
+        const county = document.getElementById('county').value;
+        const area = document.getElementById('area').value.trim();
+        if (!county || !area) { showError('Please fill in your county and area.'); return; }
+    }
+    showStep(n);
+    if (n === 3) loadPackageSelector();
+}
+
+function prevStep(n) { showStep(n); }
+
+async function loadPackageSelector() {
+    const wrap = document.getElementById('pkgSelectorWrap');
+    try {
+        const res = await fetch(`${CONFIG.API_URL}/packages`);
+        const data = await res.json();
+        allPkgs = data.success ? data.data : getDemoPkgs();
+    } catch { allPkgs = getDemoPkgs(); }
+
+    // Check if pkg pre-selected in URL
+    const urlPkg = new URLSearchParams(window.location.search).get('pkg');
+
+    wrap.innerHTML = `
+        <label style="font-size:.85rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:10px">
+            Select Package <span class="required">*</span>
+        </label>
+        <div class="pkg-selector">${allPkgs.map(p => `
+            <div class="pkg-option${urlPkg === p._id ? ' selected' : ''}" onclick="selectPkg('${p._id}', this)" data-id="${p._id}">
+                <div class="pkg-option-name">${p.name}</div>
+                <div class="pkg-option-speed">${p.speedValue || p.speed}</div>
+                <div class="pkg-option-price">KES ${Number(p.price).toLocaleString()}/mo</div>
+            </div>`).join('')}</div>`;
+
+    if (urlPkg) selectedPackageId = urlPkg;
+}
+
+function selectPkg(id, el) {
+    document.querySelectorAll('.pkg-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPackageId = id;
+}
+
+function getDemoPkgs() {
+    return [
+        { _id: 'demo1', name: 'Home Basic', speedValue: '10 Mbps', price: 1500 },
+        { _id: 'demo2', name: 'Home Standard', speedValue: '20 Mbps', price: 2500 },
+        { _id: 'demo3', name: 'Home Premium', speedValue: '50 Mbps', price: 4500 },
+        { _id: 'demo4', name: 'Business Starter', speedValue: '30 Mbps', price: 5000 },
+        { _id: 'demo5', name: 'Business Pro', speedValue: '100 Mbps', price: 9500 }
+    ];
+}
+
+async function submitApplication() {
+    if (!selectedPackageId) { showError('Please select a package.'); return; }
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'Submitting...';
+
+    const payload = {
+        fullname: document.getElementById('fullname').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        alternativePhone: document.getElementById('alternativePhone').value.trim(),
+        idNumber: document.getElementById('idNumber').value.trim(),
+        county: document.getElementById('county').value,
+        subCounty: document.getElementById('subCounty').value.trim(),
+        area: document.getElementById('area').value.trim(),
+        landmark: document.getElementById('landmark').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        packageId: selectedPackageId,
+        installationNotes: document.getElementById('installationNotes').value.trim(),
+        source: 'website'
+    };
+
+    try {
+        const res = await fetch(`${CONFIG.API_URL}/requests`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+            document.getElementById('formCard').style.display = 'none';
+            document.getElementById('successCard').style.display = 'block';
+            document.getElementById('requestIdDisplay').textContent = data.data.requestId;
+        } else {
+            showError(data.error || 'Submission failed. Please try again.');
+            btn.disabled = false; btn.textContent = 'Submit Application ✓';
+        }
+    } catch {
+        // Demo mode - show fake success
+        document.getElementById('formCard').style.display = 'none';
+        document.getElementById('successCard').style.display = 'block';
+        document.getElementById('requestIdDisplay').textContent = 'LNF-2026-' + String(Math.floor(Math.random()*9000)+1000);
+        btn.disabled = false;
+    }
+}
+</script>
+</body>
+</html>

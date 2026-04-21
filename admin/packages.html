@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Packages — Linknet Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loader"><div class="loader-logo">LINKNET fiber</div><div class="loader-bar"><div class="loader-progress"></div></div></div>
+</div>
+
+<div class="admin-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><span></span><span></span><span></span></div>
+                <div><div class="logo-text">LINKNET<em>fiber</em></div><div class="sidebar-sub">Admin Portal</div></div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-label">Main</div>
+                <button class="nav-item" onclick="location.href='dashboard.html'"><span class="nav-icon">📊</span> Dashboard</button>
+                <button class="nav-item" onclick="location.href='requests.html'"><span class="nav-icon">📋</span> Requests <span class="nav-badge" id="pendingBadge">0</span></button>
+                <button class="nav-item active" onclick="location.href='packages.html'"><span class="nav-icon">📦</span> Packages</button>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-label">System</div>
+                <button class="nav-item" onclick="location.href='admins.html'"><span class="nav-icon">👥</span> Admins</button>
+                <button class="nav-item" onclick="location.href='../index.html'"><span class="nav-icon">🌐</span> View Website</button>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="admin-profile">
+                <div class="admin-avatar" id="adminAvatar">A</div>
+                <div><div class="admin-name" id="adminName">Admin</div><div class="admin-role" id="adminRole">Super Admin</div></div>
+            </div>
+            <button class="logout-btn" onclick="logout()"><span>🚪</span> Sign Out</button>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="topbar-btn hamburger" onclick="toggleSidebar()">☰</button>
+                <div>
+                    <div class="page-title">Packages</div>
+                    <div class="page-subtitle">Manage internet packages</div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="topbar-btn" onclick="loadPackages()" title="Refresh">↻</button>
+                <button class="btn btn-primary btn-sm" onclick="openPkgModal()">+ Add Package</button>
+            </div>
+        </div>
+
+        <div class="admin-content">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px" id="packagesGrid">
+                <div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text-muted)">
+                    <div class="spinner" style="margin:0 auto 16px"></div> Loading packages...
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Package Modal -->
+<div class="modal-overlay" id="pkgModal">
+    <div class="modal" style="max-width:560px">
+        <div class="modal-header">
+            <div class="modal-title" id="pkgModalTitle">Add Package</div>
+            <button class="modal-close" onclick="closeModal('pkgModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="pkgId">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Package Name *</label>
+                    <input type="text" class="form-control" id="pkgName" placeholder="e.g. Home Premium">
+                </div>
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select class="form-control" id="pkgCategory">
+                        <option value="home">Home</option>
+                        <option value="business">Business</option>
+                        <option value="enterprise">Enterprise</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Speed Label *</label>
+                    <input type="text" class="form-control" id="pkgSpeed" placeholder="e.g. 50 Mbps">
+                </div>
+                <div class="form-group">
+                    <label>Speed Value (Mbps) *</label>
+                    <input type="number" class="form-control" id="pkgSpeedVal" placeholder="50" min="1">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Monthly Price (KES) *</label>
+                    <input type="number" class="form-control" id="pkgPrice" placeholder="4500" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Accent Color</label>
+                    <input type="color" class="form-control" id="pkgColor" value="#00D4FF" style="height:42px;padding:4px 8px">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea class="form-control" id="pkgDesc" rows="2" placeholder="Brief description of this package..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Features (one per line)</label>
+                <textarea class="form-control" id="pkgFeatures" rows="4" placeholder="Unlimited Data&#10;Free Router&#10;24/7 Support"></textarea>
+            </div>
+            <div style="display:flex;gap:20px">
+                <label style="display:flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer">
+                    <input type="checkbox" id="pkgActive" checked style="accent-color:var(--primary)"> Active
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer">
+                    <input type="checkbox" id="pkgFeatured" style="accent-color:var(--primary)"> Featured (Popular)
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal('pkgModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="savePkg()">Save Package</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+requireAuth();
+initNav();
+let editingId = null;
+
+async function loadPackages() {
+    const grid = document.getElementById('packagesGrid');
+    try {
+        const data = await apiGet('/admin/requests'); // get pending count
+        const pendingCount = 0; // simplified
+
+        const pkgData = await fetch(`http://localhost:5000/api/packages`, {
+            headers: { 'Authorization': `Bearer ${getToken()}` }
+        }).then(r => r.json());
+
+        const packages = pkgData.data || [];
+
+        if (!packages.length) {
+            grid.innerHTML = `<div style="grid-column:1/-1"><div class="empty-state">
+                <div class="icon">📦</div><h3>No Packages</h3><p>Add your first package to get started.</p>
+            </div></div>`;
+        } else {
+            grid.innerHTML = packages.map(p => `
+                <div class="card" style="border-top:3px solid ${p.color || 'var(--primary)'}">
+                    <div class="card-header">
+                        <div>
+                            <div style="font-family:var(--font-display);font-weight:700">${p.name}</div>
+                            <div style="font-size:.8rem;color:var(--text-muted)">${p.category}</div>
+                        </div>
+                        <div style="display:flex;gap:6px;align-items:center">
+                            ${p.isFeatured ? '<span class="badge badge-active" style="font-size:.65rem">POPULAR</span>' : ''}
+                            <span class="badge badge-${p.isActive ? 'active' : 'inactive'}">${p.isActive ? 'Active' : 'Inactive'}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div style="font-size:2rem;font-family:var(--font-display);font-weight:800;color:${p.color || 'var(--primary)'}">${p.speedValue} Mbps</div>
+                        <div style="font-size:1.2rem;font-weight:700;margin-bottom:8px">${formatKES(p.price)}<span style="font-size:.8rem;color:var(--text-muted);font-weight:400">/mo</span></div>
+                        <div style="font-size:.85rem;color:var(--text-secondary);margin-bottom:16px">${p.description || ''}</div>
+                        <ul style="list-style:none;padding:0">
+                            ${(p.features || []).map(f => `<li style="font-size:.82rem;color:var(--text-secondary);padding:4px 0;border-bottom:1px solid var(--border)">✓ ${f}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div style="padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px">
+                        <button class="btn btn-ghost btn-sm" onclick="editPkg(${JSON.stringify(p).replace(/"/g,'&quot;')})">✏️ Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePkg('${p._id}','${p.name}')">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+    } catch (e) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--danger)">Failed to load packages</div>`;
+    } finally {
+        hideLoader();
+    }
+}
+
+function openPkgModal() {
+    editingId = null;
+    document.getElementById('pkgModalTitle').textContent = 'Add Package';
+    document.getElementById('pkgId').value = '';
+    document.getElementById('pkgName').value = '';
+    document.getElementById('pkgCategory').value = 'home';
+    document.getElementById('pkgSpeed').value = '';
+    document.getElementById('pkgSpeedVal').value = '';
+    document.getElementById('pkgPrice').value = '';
+    document.getElementById('pkgColor').value = '#00D4FF';
+    document.getElementById('pkgDesc').value = '';
+    document.getElementById('pkgFeatures').value = '';
+    document.getElementById('pkgActive').checked = true;
+    document.getElementById('pkgFeatured').checked = false;
+    openModal('pkgModal');
+}
+
+function editPkg(p) {
+    editingId = p._id;
+    document.getElementById('pkgModalTitle').textContent = 'Edit Package';
+    document.getElementById('pkgName').value = p.name || '';
+    document.getElementById('pkgCategory').value = p.category || 'home';
+    document.getElementById('pkgSpeed').value = p.speed || '';
+    document.getElementById('pkgSpeedVal').value = p.speedValue || '';
+    document.getElementById('pkgPrice').value = p.price || '';
+    document.getElementById('pkgColor').value = p.color || '#00D4FF';
+    document.getElementById('pkgDesc').value = p.description || '';
+    document.getElementById('pkgFeatures').value = (p.features || []).join('\n');
+    document.getElementById('pkgActive').checked = p.isActive !== false;
+    document.getElementById('pkgFeatured').checked = !!p.isFeatured;
+    openModal('pkgModal');
+}
+
+async function savePkg() {
+    const name = document.getElementById('pkgName').value.trim();
+    const speed = document.getElementById('pkgSpeed').value.trim();
+    const speedValue = parseInt(document.getElementById('pkgSpeedVal').value);
+    const price = parseFloat(document.getElementById('pkgPrice').value);
+
+    if (!name || !speed || !speedValue || !price) {
+        showToast('Please fill in all required fields', 'error'); return;
+    }
+
+    const body = {
+        name, speed, speedValue, price,
+        category: document.getElementById('pkgCategory').value,
+        color: document.getElementById('pkgColor').value,
+        description: document.getElementById('pkgDesc').value.trim(),
+        features: document.getElementById('pkgFeatures').value.split('\n').map(f => f.trim()).filter(Boolean),
+        isActive: document.getElementById('pkgActive').checked,
+        isFeatured: document.getElementById('pkgFeatured').checked
+    };
+
+    const btn = document.querySelector('#pkgModal .btn-primary');
+    btn.disabled = true; btn.textContent = 'Saving...';
+
+    const data = editingId
+        ? await apiPut(`/admin/packages/${editingId}`, body)
+        : await apiPost('/admin/packages', body);
+
+    btn.disabled = false; btn.textContent = 'Save Package';
+
+    if (data?.success) {
+        showToast(`Package ${editingId ? 'updated' : 'created'} successfully!`);
+        closeModal('pkgModal');
+        loadPackages();
+    } else {
+        showToast(data?.error || 'Failed to save package', 'error');
+    }
+}
+
+async function deletePkg(id, name) {
+    if (!confirm(`Delete package "${name}"? This cannot be undone.`)) return;
+    const data = await apiDelete(`/admin/packages/${id}`);
+    if (data?.success) {
+        showToast(data.message || 'Package deleted');
+        loadPackages();
+    } else {
+        showToast(data?.error || 'Delete failed', 'error');
+    }
+}
+
+function toggleSidebar() { document.querySelector('.sidebar').classList.toggle('open'); }
+loadPackages();
+</script>
+</body>
+</html>

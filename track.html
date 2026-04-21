@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Request — Linknet Fiber</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav scrolled">
+    <div class="nav-container">
+        <a href="index.html" class="nav-logo">
+            <div class="logo-icon"><span></span><span></span><span></span></div>
+            <span class="logo-text">LINKNET<em>fiber</em></span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html#packages">Packages</a></li>
+            <li><a href="apply.html">Apply Now</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="index.html" class="btn btn-ghost">← Home</a>
+        </div>
+    </div>
+</nav>
+
+<section class="page-hero">
+    <div class="container">
+        <span class="section-tag">Request Tracking</span>
+        <h1>Track Your Request</h1>
+        <p>Enter your Request ID to check the current status of your connection application.</p>
+    </div>
+</section>
+
+<section class="track-section">
+    <div class="container">
+        <div class="track-card">
+            <h2>Check Application Status</h2>
+            <p>Your Request ID was sent to you after applying. It looks like <strong>LNF-2026-0001</strong></p>
+            <div class="track-input-group">
+                <input type="text" class="form-control" id="trackId" placeholder="Enter Request ID e.g. LNF-2026-0001"
+                    style="flex:1" onkeydown="if(event.key==='Enter') trackRequest()">
+                <button class="btn btn-primary" onclick="trackRequest()">Track</button>
+            </div>
+            <div id="trackResult" class="track-result" style="display:none"></div>
+        </div>
+    </div>
+</section>
+
+<script src="js/config.js"></script>
+<script>
+async function trackRequest() {
+    const id = document.getElementById('trackId').value.trim().toUpperCase();
+    const result = document.getElementById('trackResult');
+    if (!id) { showToast('Please enter your Request ID', 'error'); return; }
+
+    result.style.display = 'none';
+    result.innerHTML = '<div class="pkg-loading"><div class="spinner"></div><p>Searching...</p></div>';
+    result.style.display = 'block';
+
+    try {
+        const res = await fetch(`${CONFIG.API_URL}/requests/track/${id}`);
+        const data = await res.json();
+        if (data.success) {
+            renderResult(data.data);
+        } else {
+            result.innerHTML = `<div style="text-align:center;padding:32px;color:var(--danger)">
+                <div style="font-size:2rem;margin-bottom:12px">🔍</div>
+                <strong>Request Not Found</strong><br>
+                <span style="color:var(--text-muted);font-size:.9rem">Double-check your Request ID and try again.</span>
+            </div>`;
+        }
+    } catch {
+        result.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text-muted)">
+            <div style="font-size:2rem;margin-bottom:12px">⚠️</div>
+            <strong>Connection Error</strong><br>
+            <span style="font-size:.9rem">Unable to reach server. Please try again later.</span>
+        </div>`;
+    }
+}
+
+function renderResult(req) {
+    const result = document.getElementById('trackResult');
+    const statusClass = `status-${req.status}`;
+    const statusLabel = STATUS_LABELS[req.status] || req.status;
+
+    result.innerHTML = `
+        <div class="track-status-header">
+            <div style="flex:1">
+                <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:4px">REQUEST ID</div>
+                <div style="font-family:monospace;font-size:1.1rem;font-weight:700;color:var(--primary)">${req.requestId}</div>
+            </div>
+            <span class="status-badge ${statusClass}">${statusLabel}</span>
+        </div>
+        <div class="track-details">
+            <div class="detail-item">
+                <div class="detail-label">Applicant</div>
+                <div class="detail-value">${req.fullname}</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Package</div>
+                <div class="detail-value">${req.packageId?.name || '—'}</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Location</div>
+                <div class="detail-value">${req.area || '—'}, ${req.county}</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Applied On</div>
+                <div class="detail-value">${formatDate(req.createdAt)}</div>
+            </div>
+            ${req.scheduledDate ? `
+            <div class="detail-item">
+                <div class="detail-label">Scheduled Date</div>
+                <div class="detail-value">${formatDate(req.scheduledDate)}</div>
+            </div>` : ''}
+            ${req.assignedTechnician ? `
+            <div class="detail-item">
+                <div class="detail-label">Technician</div>
+                <div class="detail-value">${req.assignedTechnician}</div>
+            </div>` : ''}
+        </div>
+        <div style="margin-top:20px;padding:16px;background:var(--surface-3);border-radius:10px;font-size:.9rem;color:var(--text-secondary)">
+            ${getStatusMessage(req.status)}
+        </div>
+    `;
+}
+
+function getStatusMessage(status) {
+    const msgs = {
+        pending: '⏳ Your application has been received and is waiting to be reviewed. Expect a call from our team within 24 hours.',
+        reviewing: '🔍 Our team is currently reviewing your application. We\'ll be in touch shortly.',
+        approved: '✅ Congratulations! Your application has been approved. We\'ll schedule installation soon.',
+        scheduled: '📅 Installation has been scheduled. Our technician will visit on the scheduled date.',
+        installed: '🔧 Equipment has been installed. We\'re finalizing your connection.',
+        completed: '🎉 Your fiber connection is active! Welcome to Linknet Fiber.',
+        cancelled: '❌ This request has been cancelled. Contact us if you believe this is an error.',
+        on_hold: '⏸ Your request is temporarily on hold. Our team will contact you with more details.'
+    };
+    return msgs[status] || 'Contact our support team for more information.';
+}
+</script>
+</body>
+</html>

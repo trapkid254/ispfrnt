@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requests — Linknet Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loader">
+        <div class="loader-logo">LINKNET fiber</div>
+        <div class="loader-bar"><div class="loader-progress"></div></div>
+    </div>
+</div>
+
+<div class="admin-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><span></span><span></span><span></span></div>
+                <div>
+                    <div class="logo-text">LINKNET<em>fiber</em></div>
+                    <div class="sidebar-sub">Admin Portal</div>
+                </div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-label">Main</div>
+                <button class="nav-item" data-page="dashboard.html" onclick="location.href='dashboard.html'"><span class="nav-icon">📊</span> Dashboard</button>
+                <button class="nav-item active" data-page="requests.html" onclick="location.href='requests.html'"><span class="nav-icon">📋</span> Requests <span class="nav-badge" id="pendingBadge">0</span></button>
+                <button class="nav-item" data-page="packages.html" onclick="location.href='packages.html'"><span class="nav-icon">📦</span> Packages</button>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-label">System</div>
+                <button class="nav-item" onclick="location.href='admins.html'"><span class="nav-icon">👥</span> Admins</button>
+                <button class="nav-item" onclick="location.href='../index.html'"><span class="nav-icon">🌐</span> View Website</button>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="admin-profile">
+                <div class="admin-avatar" id="adminAvatar">A</div>
+                <div><div class="admin-name" id="adminName">Admin</div><div class="admin-role" id="adminRole">Super Admin</div></div>
+            </div>
+            <button class="logout-btn" onclick="logout()"><span>🚪</span> Sign Out</button>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="topbar-btn hamburger" onclick="toggleSidebar()">☰</button>
+                <div>
+                    <div class="page-title">Connection Requests</div>
+                    <div class="page-subtitle" id="totalCount">Loading...</div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="topbar-btn" onclick="loadRequests()" title="Refresh">↻</button>
+                <a href="../apply.html" target="_blank" class="btn btn-primary btn-sm">+ New Request</a>
+            </div>
+        </div>
+
+        <div class="admin-content">
+            <div class="filters-bar">
+                <input type="text" class="filter-input" id="searchInput" placeholder="🔍 Search name, email, phone, ID..." oninput="debounceSearch()">
+                <select class="filter-select" id="statusFilter" onchange="loadRequests()">
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="reviewing">Under Review</option>
+                    <option value="approved">Approved</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="installed">Installed</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                    <option value="on_hold">On Hold</option>
+                </select>
+                <select class="filter-select" id="countyFilter" onchange="loadRequests()">
+                    <option value="">All Counties</option>
+                    <option>Nairobi</option><option>Kiambu</option><option>Nakuru</option>
+                    <option>Mombasa</option><option>Kisumu</option><option>Machakos</option>
+                    <option>Kajiado</option><option>Muranga</option><option>Nyeri</option>
+                </select>
+                <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Clear</button>
+            </div>
+
+            <div class="card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Request ID</th>
+                                <th>Customer</th>
+                                <th>Contact</th>
+                                <th>Location</th>
+                                <th>Package</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestsTable">
+                            <tr><td colspan="9" style="text-align:center;padding:48px;color:var(--text-muted)">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="padding:16px 20px;border-top:1px solid var(--border)">
+                    <div class="pagination" id="pagination"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- REQUEST DETAIL MODAL -->
+<div class="modal-overlay" id="requestModal">
+    <div class="modal" style="max-width:700px">
+        <div class="modal-header">
+            <div class="modal-title" id="modalReqId">Request Details</div>
+            <button class="modal-close" onclick="closeModal('requestModal')">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer" id="modalFooter"></div>
+    </div>
+</div>
+
+<!-- UPDATE STATUS MODAL -->
+<div class="modal-overlay" id="updateModal">
+    <div class="modal" style="max-width:480px">
+        <div class="modal-header">
+            <div class="modal-title">Update Request</div>
+            <button class="modal-close" onclick="closeModal('updateModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Status</label>
+                <select class="form-control" id="updateStatus">
+                    <option value="">No change</option>
+                    <option value="pending">Pending</option>
+                    <option value="reviewing">Under Review</option>
+                    <option value="approved">Approved</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="installed">Installed</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                    <option value="on_hold">On Hold</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Priority</label>
+                <select class="form-control" id="updatePriority">
+                    <option value="">No change</option>
+                    <option value="low">Low</option>
+                    <option value="normal">Normal</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Scheduled Date</label>
+                    <input type="date" class="form-control" id="updateScheduled">
+                </div>
+                <div class="form-group">
+                    <label>Assigned Technician</label>
+                    <input type="text" class="form-control" id="updateTech" placeholder="Technician name">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Notes</label>
+                <textarea class="form-control" id="updateNotes" rows="3" placeholder="Add a note about this update..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal('updateModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="submitUpdate()">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+requireAuth();
+initNav();
+
+let currentPage = 1;
+let currentReqId = null;
+let searchTimer = null;
+
+// Check URL for status filter
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('status')) document.getElementById('statusFilter').value = urlParams.get('status');
+
+async function loadRequests(page = 1) {
+    currentPage = page;
+    const search = document.getElementById('searchInput').value.trim();
+    const status = document.getElementById('statusFilter').value;
+    const county = document.getElementById('countyFilter').value;
+
+    const params = new URLSearchParams({ page, limit: 15 });
+    if (search) params.set('search', search);
+    if (status) params.set('status', status);
+    if (county) params.set('county', county);
+
+    const tbody = document.getElementById('requestsTable');
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted)">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px">
+            <div class="spinner" style="width:20px;height:20px;border-width:2px"></div> Loading...
+        </div></td></tr>`;
+
+    try {
+        const data = await apiGet(`/admin/requests?${params}`);
+        if (!data?.success) return;
+
+        const { data: requests, pagination } = data;
+        document.getElementById('totalCount').textContent = `${pagination.total} total requests`;
+        document.getElementById('pendingBadge').textContent =
+            (await apiGet('/admin/dashboard/stats'))?.stats?.requests?.pending || '';
+
+        if (!requests.length) {
+            tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state">
+                <div class="icon">📭</div><h3>No Requests Found</h3><p>Try adjusting your filters.</p>
+            </div></td></tr>`;
+        } else {
+            tbody.innerHTML = requests.map(r => `
+                <tr>
+                    <td class="td-id">${r.requestId}</td>
+                    <td>
+                        <div class="td-name">${r.fullname}</div>
+                        <div class="td-muted" style="font-size:.78rem">${r.idNumber || ''}</div>
+                    </td>
+                    <td>
+                        <div style="font-size:.85rem">${r.phone}</div>
+                        <div class="td-muted" style="font-size:.78rem">${r.email}</div>
+                    </td>
+                    <td>
+                        <div style="font-size:.85rem">${r.area || '—'}</div>
+                        <div class="td-muted" style="font-size:.78rem">${r.county}</div>
+                    </td>
+                    <td class="td-muted">${r.packageId?.name || '—'}</td>
+                    <td>${priorityBadge(r.priority)}</td>
+                    <td>${statusBadge(r.status)}</td>
+                    <td class="td-muted">${formatDate(r.createdAt)}</td>
+                    <td>
+                        <div style="display:flex;gap:6px">
+                            <button class="btn btn-ghost btn-sm btn-icon" onclick="viewRequest('${r._id}')" title="View">👁️</button>
+                            <button class="btn btn-ghost btn-sm btn-icon" onclick="openUpdate('${r._id}')" title="Update">✏️</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        renderPagination(pagination);
+    } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--danger)">Failed to load requests</td></tr>`;
+    } finally {
+        hideLoader();
+    }
+}
+
+function renderPagination({ page, pages, total }) {
+    const pg = document.getElementById('pagination');
+    if (pages <= 1) { pg.innerHTML = ''; return; }
+    let html = `<button class="page-btn" onclick="loadRequests(${page-1})" ${page===1?'disabled':''}>‹</button>`;
+    for (let i = 1; i <= pages; i++) {
+        if (i === 1 || i === pages || Math.abs(i - page) <= 1) {
+            html += `<button class="page-btn${i===page?' active':''}" onclick="loadRequests(${i})">${i}</button>`;
+        } else if (Math.abs(i - page) === 2) html += `<span class="page-info">…</span>`;
+    }
+    html += `<button class="page-btn" onclick="loadRequests(${page+1})" ${page===pages?'disabled':''}>›</button>`;
+    html += `<span class="page-info">${total} requests</span>`;
+    pg.innerHTML = html;
+}
+
+async function viewRequest(id) {
+    document.getElementById('modalReqId').textContent = 'Loading...';
+    document.getElementById('modalBody').innerHTML = '<div style="text-align:center;padding:32px"><div class="spinner" style="margin:0 auto"></div></div>';
+    openModal('requestModal');
+
+    const data = await apiGet(`/admin/requests/${id}`);
+    if (!data?.success) { showToast('Failed to load request', 'error'); return; }
+    const r = data.data;
+    currentReqId = r._id;
+
+    document.getElementById('modalReqId').textContent = r.requestId;
+    document.getElementById('modalBody').innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+            ${statusBadge(r.status)}
+            ${priorityBadge(r.priority)}
+            <span style="font-size:.8rem;color:var(--text-muted);margin-left:auto">Applied ${formatDateTime(r.createdAt)}</span>
+        </div>
+        <div style="margin-bottom:20px">
+            <div style="font-size:.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Customer Info</div>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Full Name</div><div class="detail-value">${r.fullname}</div></div>
+                <div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value">${r.phone}</div></div>
+                <div class="detail-item"><div class="detail-label">Email</div><div class="detail-value">${r.email}</div></div>
+                <div class="detail-item"><div class="detail-label">ID Number</div><div class="detail-value">${r.idNumber || '—'}</div></div>
+            </div>
+        </div>
+        <div style="margin-bottom:20px">
+            <div style="font-size:.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Location</div>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">County</div><div class="detail-value">${r.county}</div></div>
+                <div class="detail-item"><div class="detail-label">Area / Estate</div><div class="detail-value">${r.area || '—'}</div></div>
+                <div class="detail-item"><div class="detail-label">Sub-County</div><div class="detail-value">${r.subCounty || '—'}</div></div>
+                <div class="detail-item"><div class="detail-label">Landmark</div><div class="detail-value">${r.landmark || '—'}</div></div>
+                ${r.address ? `<div class="detail-item" style="grid-column:1/-1"><div class="detail-label">Address</div><div class="detail-value">${r.address}</div></div>` : ''}
+            </div>
+        </div>
+        <div style="margin-bottom:20px">
+            <div style="font-size:.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Package & Installation</div>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Package</div><div class="detail-value">${r.packageId?.name || '—'} (${r.packageId?.speed || ''})</div></div>
+                <div class="detail-item"><div class="detail-label">Price</div><div class="detail-value">${formatKES(r.packageId?.price || 0)}/mo</div></div>
+                ${r.scheduledDate ? `<div class="detail-item"><div class="detail-label">Scheduled</div><div class="detail-value">${formatDate(r.scheduledDate)}</div></div>` : ''}
+                ${r.assignedTechnician ? `<div class="detail-item"><div class="detail-label">Technician</div><div class="detail-value">${r.assignedTechnician}</div></div>` : ''}
+            </div>
+        </div>
+        ${r.installationNotes ? `<div class="detail-item" style="margin-bottom:16px"><div class="detail-label">Customer Notes</div><div class="detail-value" style="font-weight:400;color:var(--text-secondary)">${r.installationNotes}</div></div>` : ''}
+        ${r.statusHistory?.length ? `
+        <div>
+            <div style="font-size:.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Status History</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+                ${r.statusHistory.map(h => `
+                <div style="display:flex;align-items:flex-start;gap:10px;font-size:.82rem;padding:8px 12px;background:var(--surface-3);border-radius:6px">
+                    ${statusBadge(h.status)}
+                    <span style="color:var(--text-secondary)">${h.notes || ''}</span>
+                    <span style="margin-left:auto;color:var(--text-muted)">${formatDateTime(h.timestamp)}</span>
+                </div>`).join('')}
+            </div>
+        </div>` : ''}
+    `;
+    document.getElementById('modalFooter').innerHTML = `
+        <button class="btn btn-ghost" onclick="closeModal('requestModal')">Close</button>
+        <button class="btn btn-primary" onclick="closeModal('requestModal');openUpdate('${r._id}')">Update Status</button>
+    `;
+}
+
+function openUpdate(id) {
+    currentReqId = id;
+    document.getElementById('updateStatus').value = '';
+    document.getElementById('updatePriority').value = '';
+    document.getElementById('updateScheduled').value = '';
+    document.getElementById('updateTech').value = '';
+    document.getElementById('updateNotes').value = '';
+    openModal('updateModal');
+}
+
+async function submitUpdate() {
+    const body = {};
+    const status = document.getElementById('updateStatus').value;
+    const priority = document.getElementById('updatePriority').value;
+    const scheduled = document.getElementById('updateScheduled').value;
+    const tech = document.getElementById('updateTech').value.trim();
+    const notes = document.getElementById('updateNotes').value.trim();
+
+    if (status) body.status = status;
+    if (priority) body.priority = priority;
+    if (scheduled) body.scheduledDate = scheduled;
+    if (tech) body.assignedTechnician = tech;
+    if (notes) body.notes = notes;
+
+    if (!Object.keys(body).length) { showToast('No changes to save', 'error'); return; }
+
+    const btn = document.querySelector('#updateModal .btn-primary');
+    btn.disabled = true; btn.textContent = 'Saving...';
+
+    const data = await apiPut(`/admin/requests/${currentReqId}`, body);
+    btn.disabled = false; btn.textContent = 'Save Changes';
+
+    if (data?.success) {
+        showToast('Request updated successfully!');
+        closeModal('updateModal');
+        loadRequests(currentPage);
+    } else {
+        showToast(data?.error || 'Update failed', 'error');
+    }
+}
+
+function debounceSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadRequests(1), 400);
+}
+
+function clearFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('countyFilter').value = '';
+    loadRequests(1);
+}
+
+function toggleSidebar() { document.querySelector('.sidebar').classList.toggle('open'); }
+
+loadRequests();
+</script>
+</body>
+</html>
